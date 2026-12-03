@@ -97,3 +97,70 @@ FROM
     OR tgt.Hash <> src.Hash    -- Hash differs from the latest row
 END
 GO
+
+CREATE OR ALTER PROCEDURE dbo.AddCollectionDates
+    @DCBladeSQLDatabase NVARCHAR(128)
+    AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE @DCID      INT,
+            @OpenDate  DATETIME,
+            @DueDate   DATETIME,
+            @CloseDate DATETIME;
+
+SELECT @DCID      = DCID,
+       @OpenDate  = DCOpenDate,
+       @DueDate   = DCDueDate,
+       @CloseDate = DCCloseDate
+FROM   COLLECTPortal.dbo.DataCollection
+WHERE  DCBladeSQLDatabase = @DCBladeSQLDatabase;
+
+IF @DCID IS NULL
+BEGIN
+        PRINT 'No DataCollection record found for census: ' + ISNULL(@DCBladeSQLDatabase, 'NULL');
+        RETURN;
+END
+
+IF @OpenDate IS NULL OR @DueDate IS NULL OR @CloseDate IS NULL
+BEGIN
+        PRINT 'Skipped collection ' + @DCBladeSQLDatabase
+            + ' as one or more of OpenDate/DueDate/CloseDate is NULL';
+        RETURN;
+END
+
+    -- Insert this collection if it isn't in CollectionDates yet (matched on DCID);
+    -- update it only when the name or any date has changed.
+MERGE CollectStateLedger.dbo.CollectionDates WITH (HOLDLOCK) AS t
+    USING (
+    SELECT DCID,
+    DCBladeSQLDatabase,
+    DCOpenDate,
+    DCDueDate,
+    DCCloseDate
+    FROM   COLLECTPortal.dbo.DataCollection
+    WHERE  DCID = @DCID
+    AND  DCOpenDate  IS NOT NULL
+    AND  DCDueDate   IS NOT NULL
+    AND  DCCloseDate IS NOT NULL
+    ) AS src
+    ON t.DCID = src.DCID
+    WHEN MATCHED AND EXISTS (SELECT src.DCBladeSQLDatabase AS Collection,
+    src.DCOpenDate         AS OpenDate,
+    src.DCDueDate          AS DueDate,
+    src.DCCloseDate        AS CloseDate
+    EXCEPT
+    SELECT t.Collection,
+    t.OpenDate,
+    t.DueDate,
+    t.CloseDate)
+    THEN UPDATE SET Collection = src.DCBladeSQLDatabase,
+             OpenDate   = src.DCOpenDate,
+             DueDate    = src.DCDueDate,
+             CloseDate  = src.DCCloseDate
+             WHEN NOT MATCHED BY TARGET
+             THEN INSERT (Collection, DCID, OpenDate, DueDate, CloseDate)
+         VALUES (src.DCBladeSQLDatabase, src.DCID, src.DCOpenDate, src.DCDueDate, src.DCCloseDate);
+END;
+GO

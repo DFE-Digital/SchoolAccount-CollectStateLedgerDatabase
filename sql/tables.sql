@@ -43,3 +43,21 @@ CREATE TABLE  CollectStateLedger.dbo.JobStatus
 END
 
 GO
+
+IF OBJECT_ID('CollectStateLedger.dbo.CollectionDates', 'U') IS NULL
+BEGIN
+CREATE TABLE  CollectStateLedger.dbo.CollectionDates
+(
+    [Id]                    [int] IDENTITY(1,1) PRIMARY KEY,
+    [Collection]            [nvarchar] (128) NOT NULL,
+    [DCID]                  [int] NOT NULL,
+    [OpenDate]              [datetime] NOT NULL,
+    [DueDate]               [datetime] NOT NULL,
+    [CloseDate]             [datetime] NOT NULL
+);
+
+CREATE UNIQUE INDEX UX_CollectionDates_DCID
+    ON CollectStateLedger.dbo.CollectionDates (DCID);
+END
+
+GO
