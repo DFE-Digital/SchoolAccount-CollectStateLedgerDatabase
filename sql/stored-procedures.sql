@@ -105,9 +105,15 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
-    DECLARE @DCID INT;
+    DECLARE @DCID      INT,
+            @OpenDate  DATETIME,
+            @DueDate   DATETIME,
+            @CloseDate DATETIME;
 
-SELECT @DCID = DCID
+SELECT @DCID      = DCID,
+       @OpenDate  = DCOpenDate,
+       @DueDate   = DCDueDate,
+       @CloseDate = DCCloseDate
 FROM   COLLECTPortal.dbo.DataCollection
 WHERE  DCBladeSQLDatabase = @DCBladeSQLDatabase;
 
@@ -117,31 +123,38 @@ BEGIN
         RETURN;
 END
 
+IF @OpenDate IS NULL OR @DueDate IS NULL OR @CloseDate IS NULL
+BEGIN
+        PRINT 'Skipped collection ' + @DCBladeSQLDatabase
+            + ' as one or more of OpenDate/DueDate/CloseDate is NULL';
+        RETURN;
+END
+
     -- Insert this collection if it isn't in CollectionDates yet (matched on DCID);
     -- update it only when the name or any date has changed.
 MERGE CollectStateLedger.dbo.CollectionDates WITH (HOLDLOCK) AS t
     USING (
-    SELECT 
-        DCID,
-        DCBladeSQLDatabase,
-        DCOpenDate,
-        DCDueDate,
-        DCCloseDate
+    SELECT DCID,
+    DCBladeSQLDatabase,
+    DCOpenDate,
+    DCDueDate,
+    DCCloseDate
     FROM   COLLECTPortal.dbo.DataCollection
     WHERE  DCID = @DCID
+    AND  DCOpenDate  IS NOT NULL
+    AND  DCDueDate   IS NOT NULL
+    AND  DCCloseDate IS NOT NULL
     ) AS src
     ON t.DCID = src.DCID
-    WHEN MATCHED AND EXISTS (
-        SELECT src.DCBladeSQLDatabase AS Collection,
-            src.DCOpenDate         AS OpenDate,
-            src.DCDueDate          AS DueDate,
-            src.DCCloseDate        AS CloseDate
-            EXCEPT
-            SELECT t.Collection,
-            t.OpenDate,
-            t.DueDate,
-            t.CloseDate
-    )
+    WHEN MATCHED AND EXISTS (SELECT src.DCBladeSQLDatabase AS Collection,
+    src.DCOpenDate         AS OpenDate,
+    src.DCDueDate          AS DueDate,
+    src.DCCloseDate        AS CloseDate
+    EXCEPT
+    SELECT t.Collection,
+    t.OpenDate,
+    t.DueDate,
+    t.CloseDate)
     THEN UPDATE SET Collection = src.DCBladeSQLDatabase,
              OpenDate   = src.DCOpenDate,
              DueDate    = src.DCDueDate,
