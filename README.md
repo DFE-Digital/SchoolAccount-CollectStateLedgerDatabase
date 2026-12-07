@@ -1,20 +1,26 @@
 # SchoolAccount-CollectStateLedgerDatabase
 
-This repository contains migration scripts and a stored procedure to track COLLECT data return
-status changes in the `CollectStateLedger` database.
+This repository contains the [Flyway](https://documentation.red-gate.com/fd) migrations and
+stored procedure that track COLLECT data return status changes in the `CollectStateLedger`
+database.
 
 # Database and Schema
 
 The database `CollectStateLedger` should be available alongside the `COLLECTPortal` database in
 iStore.
 
-For working locally a [sql/database.sql](./sql/database.sql) script is available to create a
-suitable database. Note that the script sets the database collation as `Latin1_General_CI_AS` to
-ensure cross database joins are using the same character set.
+Flyway can't create the database it connects to, so
+[scripts/configure-db.sh](./scripts/configure-db.sh) creates it first if it's missing. It sets the
+collation to `Latin1_General_CI_AS` so cross database joins use the same character set.
 
-A SQL script [sql/tables](./sql/tables.sql) is provided to create the table required by the stored
-procedure to track changes. [sql/stored-procedures](./sql/stored-procedures.sql) creates the stored
-procedure itself.
+Everything else is in [flyway/](./flyway):
+
+| Folder                            | Contents                                                       |
+|-----------------------------------|----------------------------------------------------------------|
+| [migrations](./flyway/migrations) | The tables, each run once in version order                     |
+| [repeatable](./flyway/repeatable) | `AddChangedCollectReturnStatus`, re-run whenever it changes    |
+| [seed](./flyway/seed)             | Test data, only run when asked for (see below)                 |
+| [conf](./flyway/conf)             | Flyway's settings                                              |
 
 The table `CollectReturnStatus` follows the existing COLLECT database conventions and contains only
 information that can be obtained directly from the iStore `COLLECTPortal` database:
@@ -58,12 +64,23 @@ EXECUTE @RC = [dbo].[AddChangedCollectReturnStatus] 'SchoolCensus2025_Spring'
 ```
 When running locally this updates 22,000 rows in 0.35 seconds.
 
+## Changing the schema
+
+Add a new versioned migration to `flyway/migrations`, for example
+`V1.1.0__add_collection_dates_table.sql`. Don't edit one that has already run, as Flyway checks
+them against what it applied. To change the stored procedure, edit its file in `flyway/repeatable`
+and Flyway re-runs it.
+
+A database whose tables were made by the old `sql/` scripts has no Flyway history. The first run
+against it starts the history at version 0, then runs `V1.0.0`, which skips tables that already
+exist.
+
 # Local development
 
 ## Running the ledger on its own
 
-[docker-compose.yml](./docker-compose.yml) builds an image of SQL Server with the schema already
-applied and brings it up:
+[docker-compose.yml](./docker-compose.yml) builds an image of SQL Server that runs the migrations
+when it starts, and brings it up:
 ```
 docker compose up --build --wait
 ```
@@ -74,11 +91,34 @@ Override it with `LEDGER_DATABASE_PORT`.
 
 The image contains no `COLLECTPortal`, so the stored procedure is created but has nothing to read.
 This is for consumers that only read the ledger, and it is what the build workflow publishes to
-GHCR.
+GHCR. It reports healthy once the migrations have run.
 
-## Applying the scripts to a server you already have
+### Test data
 
-[docker-compose.apply.yml](./docker-compose.apply.yml) runs the migrations against a database that
+The tables start empty. Set `SEED_TEST_DATA=true` to fill them with test data as well:
+```
+SEED_TEST_DATA=true docker compose up --build --wait
+```
+
+The data is taken from real ledger rows (school names and LAEStabs are public data), with
+`UpdatedAt` set relative to when it runs:
+
+- **SchoolCensus2025_Spring**: about 200 schools at their final status, plus 13 with a full status
+  history.
+- **SchoolCensus2026_Autumn**: 74 schools at earlier stages. Its DCID (1205) and DataReturnIDs are
+  made up.
+- **DfE Sign-in test schools**: the 15 establishments developers' accounts are linked to in the DfE
+  Sign-in test environment, each at a different Autumn 2026 status.
+- **RegisteredUsers** for the schools with a history, with made-up `example.com` addresses, and a
+  `JobStatus` row for `collect-notifications-local` from a day ago.
+
+A school that already has rows for a census is skipped, so restarting adds nothing. To start again
+from clean data, run `docker compose down --volumes`.
+
+## Applying the migrations to a server you already have
+
+[docker-compose.apply.yml](./docker-compose.apply.yml) creates the database if it's missing, then
+runs the migrations with Flyway, against a server that
 is already running on the standard SQL server port of `1433`. That is the one to use alongside
 `COLLECTPortal`, since it is the only setup where the stored procedure can actually run.
 
@@ -90,7 +130,8 @@ MSSQL_USER=my-db-user
 MSSQL_PASSWORD=my-db-password
 ```
 
-Executing the following command from the project root will run the migration:
+Executing the following command from the project root will run the migrations. Run it again after
+pulling new ones. It doesn't add the test data.
 ```
 docker compose -f docker-compose.apply.yml up
 ```

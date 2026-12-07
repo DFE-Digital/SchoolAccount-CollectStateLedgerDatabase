@@ -5,5 +5,6 @@ services:
     platform: linux/amd64
     environment:
       MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-MyStrongPassword123!}
+      SEED_TEST_DATA: ${SEED_TEST_DATA:-false}
     ports:
       - "${LEDGER_DATABASE_PORT:-14330}:1433"
