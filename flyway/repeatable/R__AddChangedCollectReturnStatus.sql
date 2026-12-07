@@ -1,7 +1,7 @@
-USE [CollectStateLedger];
-GO
+-- Reads COLLECTPortal by its three-part name, so it's created on a server without COLLECTPortal
+-- but only has something to read on one that has both databases.
 
-CREATE OR ALTER PROCEDURE AddChangedCollectReturnStatus
+CREATE OR ALTER PROCEDURE dbo.AddChangedCollectReturnStatus
     @DCBladeSQLDatabase NVARCHAR(128)
     AS
 BEGIN

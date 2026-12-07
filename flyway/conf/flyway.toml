@@ -1,0 +1,15 @@
+[flyway]
+locations = ["filesystem:/flyway/migrations", "filesystem:/flyway/repeatable"]
+table = "FlywaySchemaMigrations"
+failOnMissingLocations = true
+validateMigrationNaming = true
+defaultSchema = "dbo"
+# A database whose tables were made by the old sql/ scripts has no history table. Starting its
+# history at 0 means V1.0.0, which skips tables that already exist, still runs and is recorded.
+baselineOnMigrate = true
+baselineVersion = "0"
+
+[environments.default]
+# The URL, user and password are passed in as FLYWAY_URL, FLYWAY_USER and FLYWAY_PASSWORD.
+connectRetries = 10
+schemas = ["dbo"]
