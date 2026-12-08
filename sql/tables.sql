@@ -46,18 +46,21 @@ GO
 
 IF OBJECT_ID('CollectStateLedger.dbo.CollectionDates', 'U') IS NULL
 BEGIN
-CREATE TABLE  CollectStateLedger.dbo.CollectionDates
-(
-    [Id]                    [int] IDENTITY(1,1) PRIMARY KEY,
-    [Collection]            [nvarchar] (128) NOT NULL,
-    [DCID]                  [int] NOT NULL,
-    [OpenDate]              [datetime] NOT NULL,
-    [DueDate]               [datetime] NOT NULL,
-    [CloseDate]             [datetime] NOT NULL
-);
+    CREATE TABLE CollectStateLedger.dbo.CollectionDates
+    (
+        [Id]                    [int] IDENTITY(1,1) PRIMARY KEY,
+        [Collection]            [nvarchar](128) NOT NULL,
+        [DCID]                  [int] NOT NULL,
+        [OpenDate]              [datetimeoffset](3) NOT NULL,
+        [DueDate]               [datetimeoffset](3) NOT NULL,
+        [CloseDate]             [datetimeoffset](3) NOT NULL
+    );
 
-CREATE UNIQUE INDEX UX_CollectionDates_DCID
+    CREATE UNIQUE INDEX UX_CollectionDates_DCID
     ON CollectStateLedger.dbo.CollectionDates (DCID);
+
+    CREATE UNIQUE INDEX UX_CollectionDates_Collection
+    ON CollectStateLedger.dbo.CollectionDates (Collection);
 END
 
 GO

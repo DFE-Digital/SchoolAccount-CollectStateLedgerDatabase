@@ -16,9 +16,10 @@ A SQL script [sql/tables](./sql/tables.sql) is provided to create the table requ
 procedure to track changes. [sql/stored-procedures](./sql/stored-procedures.sql) creates the stored
 procedure itself.
 
+### CollectReturnStatus
+
 The table `CollectReturnStatus` follows the existing COLLECT database conventions and contains only
 information that can be obtained directly from the iStore `COLLECTPortal` database:
-
 
 | Column Name      | Type          | Description                   |
 |------------------|---------------|-------------------------------|
@@ -34,7 +35,6 @@ information that can be obtained directly from the iStore `COLLECTPortal` databa
 | DCID             | int           | DataCollection ID             |
 | Collection       | nvarchar(128) | DataCollection database name  |
 | DataReturnId     | int           | ID of DataReturn row          |
-
 
 The organisation is identified by the `LAEStab`, as the `UKPRN` is not available within the COLLECT
 Portal.
@@ -57,6 +57,33 @@ DECLARE @RC int
 EXECUTE @RC = [dbo].[AddChangedCollectReturnStatus] 'SchoolCensus2025_Spring'
 ```
 When running locally this updates 22,000 rows in 0.35 seconds.
+
+### CollectionDates
+
+The table `CollectionDates` adapts data obtained from the `DataCollection` table within the iStore `CollectPortal` database:
+
+| Column Name      | Type               | Description                                     |
+|------------------|---------------     |-------------------------------------------------|
+| Id               | int                | Auto-incrementing primary key                   |
+| Collection       | nvarchar(128)      | DataCollection database name                    |
+| DCID             | int                | DataCollection ID                               |
+| OpenDate         | datetimeoffset(3)  | Date and time at GMT when the collection opens  |
+| DueDate          | datetimeoffset(3)  | Date and time at GMT when the collection is due |
+| CloseDate        | datetimeoffset(3)  | Date and time at GMT when the collection closes |
+
+The `OpenDate`, `DueDate` and `CloseDate` columns convert the dates from their respective columns from within the
+`DataCollection` table to datetimeoffset and use the GMT timezone.
+
+The Portal convention of using an identity primary key is used in preference to a
+[SEQUENCE](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-sequence-transact-sql?view=sql-server-ver17).
+
+The following SQL demonstrates running the stored procedure `AddCollectionDates` against
+the `SchoolCensus2025_Spring` collection:
+```sql
+DECLARE @RC int 
+EXECUTE @RC = [dbo].[AddCollectionDates] 'SchoolCensus2025_Spring'
+```
+When running locally this will add a new row and convert the data for that specific collection.
 
 # Local development
 
