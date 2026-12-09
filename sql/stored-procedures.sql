@@ -145,8 +145,7 @@ BEGIN
                              SELECT t.Collection, t.OpenDate, t.DueDate, t.CloseDate)
         THEN
         UPDATE
-        SET Collection = src.Collection,
-            OpenDate   = src.OpenDate,
+        SET OpenDate   = src.OpenDate,
             DueDate    = src.DueDate,
             CloseDate  = src.CloseDate
     WHEN NOT MATCHED BY TARGET

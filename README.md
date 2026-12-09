@@ -62,17 +62,17 @@ When running locally this updates 22,000 rows in 0.35 seconds.
 
 The table `CollectionDates` adapts data obtained from the `DataCollection` table within the iStore `CollectPortal` database:
 
-| Column Name      | Type               | Description                                     |
-|------------------|---------------     |-------------------------------------------------|
-| Id               | int                | Auto-incrementing primary key                   |
-| Collection       | nvarchar(128)      | DataCollection database name                    |
-| DCID             | int                | DataCollection ID                               |
-| OpenDate         | datetimeoffset(3)  | Date and time at GMT when the collection opens  |
-| DueDate          | datetimeoffset(3)  | Date and time at GMT when the collection is due |
-| CloseDate        | datetimeoffset(3)  | Date and time at GMT when the collection closes |
+| Column Name      | Type               | Description                                               |
+|------------------|---------------     |-----------------------------------------------------------|
+| Id               | int                | Auto-incrementing primary key                             |
+| Collection       | nvarchar(128)      | DataCollection database name                              |
+| DCID             | int                | DataCollection ID                                         |
+| OpenDate         | datetimeoffset(3)  | Date and time when the collection opens at UK local time  |
+| DueDate          | datetimeoffset(3)  | Date and time when the collection is due at UK local time |
+| CloseDate        | datetimeoffset(3)  | Date and time when the collection closes at UK local time |
 
-The `OpenDate`, `DueDate` and `CloseDate` columns convert the dates from their respective columns from within the
-`DataCollection` table to datetimeoffset and use the GMT timezone.
+The `OpenDate`, `DueDate` and `CloseDate` columns are set to Europe/London time in the `CollectionDates` table to 
+account for British Summer Time.
 
 The Portal convention of using an identity primary key is used in preference to a
 [SEQUENCE](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-sequence-transact-sql?view=sql-server-ver17).
@@ -83,7 +83,10 @@ the `SchoolCensus2025_Spring` collection:
 DECLARE @RC int 
 EXECUTE @RC = [dbo].[AddCollectionDates] 'SchoolCensus2025_Spring'
 ```
-When running locally this will add a new row and convert the data for that specific collection.
+When running locally it will try to find that specific collection from within the `CollectPortal.DataCollection`
+table and if found check the `OpenDate`, `DueDate` and `CloseDate` columns for nulls. Once found it will either insert a
+new row into the `CollectStateLedger.CollectionDates` table with the found collection's data or update the dates of an
+existing row if that collection exists.
 
 # Local development
 
