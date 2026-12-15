@@ -1,5 +1,3 @@
--- Made-up addresses on example.com. Two users for some schools, as a school can have several.
-
 IF NOT EXISTS (SELECT 1 FROM dbo.RegisteredUsers WHERE LAEStab = N'8034104' AND Email = N'headteacher.8034104@example.com')
     INSERT INTO dbo.RegisteredUsers (LAEStab, Email) VALUES (N'8034104', N'headteacher.8034104@example.com');
 IF NOT EXISTS (SELECT 1 FROM dbo.RegisteredUsers WHERE LAEStab = N'8034104' AND Email = N'data.manager.8034104@example.com')

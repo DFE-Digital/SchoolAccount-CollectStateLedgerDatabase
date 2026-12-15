@@ -1,6 +1,3 @@
--- Only created if it's missing, so this also runs against a database whose CollectionDates table
--- was made by the sql/tables.sql script that Flyway replaced, and records it as migrated.
-
 IF OBJECT_ID('dbo.CollectionDates', 'U') IS NULL
 BEGIN
     CREATE TABLE dbo.CollectionDates

@@ -1,9 +1,3 @@
--- A school that already has rows for the census is left alone, so re-running migrate adds nothing.
--- DCID 1206 and the DataReturnIDs are invented: COLLECTPortal has no SchoolCensus2027_Spring yet.
--- Generated from a sample of the CollectStateLedger rows that AddChangedCollectReturnStatus wrote
--- from a restored COLLECTPortal backup. School names and LAEStabs are public (GIAS) data.
--- UpdatedAt is relative to when the seed runs, so the data always looks recent.
-
 DECLARE @Now DATETIME = GETUTCDATE();
 
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'8034104' AND Collection = N'SchoolCensus2027_Spring')

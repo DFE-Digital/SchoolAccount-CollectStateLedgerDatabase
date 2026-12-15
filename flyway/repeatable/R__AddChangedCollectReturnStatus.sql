@@ -1,6 +1,3 @@
--- Reads COLLECTPortal by its three-part name, so it's created on a server without COLLECTPortal
--- but only has something to read on one that has both databases.
-
 CREATE OR ALTER PROCEDURE dbo.AddChangedCollectReturnStatus
     @DCBladeSQLDatabase NVARCHAR(128)
     AS
@@ -21,7 +18,6 @@ BEGIN
             RETURN
         END
 
--- Only insert rows where the hash is different from the last updated row or where no existing row exists
     INSERT INTO CollectStateLedger.dbo.CollectReturnStatus
     (SchoolName,
      LAEStab,
@@ -46,7 +42,6 @@ BEGIN
            src.DCID,
            src.DataReturnID
     FROM (
-             -- Calculate the current values
              SELECT o.OrganisationName          AS SchoolName,
                     o.OrganisationNativeID      AS LAEStab,
                     dr.DRStatus                 AS ReturnStatusCode,
@@ -73,7 +68,6 @@ BEGIN
              WHERE dr.DCID = @DCID) AS src
              LEFT JOIN
          (
-             -- Get ONLY the latest row's hash for each LAEStab and DCID
              SELECT LAEStab,
                     DCID,
                     Hash,
@@ -86,8 +80,8 @@ BEGIN
              WHERE DCID = @DCID) AS tgt
          ON tgt.LAEStab = src.LAEStab
              AND tgt.DCID = src.DCID
-             AND tgt.rn = 1 -- Only the most recent row
-    WHERE tgt.LAEStab IS NULL -- No existing row exists
-       OR tgt.Hash <> src.Hash -- Hash differs from the latest row
+             AND tgt.rn = 1
+    WHERE tgt.LAEStab IS NULL
+       OR tgt.Hash <> src.Hash
 END
 GO

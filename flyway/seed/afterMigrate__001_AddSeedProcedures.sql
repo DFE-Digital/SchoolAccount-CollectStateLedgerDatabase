@@ -1,9 +1,3 @@
--- =============================================================================
--- Add Return Status
--- Writes one ledger row the way AddChangedCollectReturnStatus does, including
--- its MD5 hash of the status and counts. UpdatedAt is @MinutesAgo before @Now.
--- =============================================================================
-
 CREATE OR ALTER PROCEDURE #AddReturnStatus @SchoolName NVARCHAR(250),
                                            @LAEStab NVARCHAR(50),
                                            @ReturnStatusCode INT,

@@ -1,6 +1,3 @@
--- Reads COLLECTPortal by its three-part name, so it's created on a server without COLLECTPortal
--- but only has something to read on one that has both databases.
-
 CREATE OR ALTER PROCEDURE dbo.AddCollectionDates @DCBladeSQLDatabase NVARCHAR(128)
 AS
 BEGIN
@@ -15,7 +12,6 @@ BEGIN
         @DueDate DATETIMEOFFSET(3),
         @CloseDate DATETIMEOFFSET(3);
 
-    -- Source dates are stored as UK local time; attach the London offset (GMT/BST).
     SELECT @DCID = DCID,
            @OpenDate = DCOpenDate AT TIME ZONE 'GMT Standard Time',
            @DueDate = DCDueDate AT TIME ZONE 'GMT Standard Time',
@@ -40,8 +36,6 @@ BEGIN
             RETURN;
         END
 
-    -- Insert this collection if it isn't in CollectionDates yet (matched on DCID);
-    -- update it only when the name or any date has changed.
     MERGE CollectStateLedger.dbo.CollectionDates WITH (HOLDLOCK) AS t
     USING (SELECT @DCID               AS DCID,
                   @DCBladeSQLDatabase AS Collection,

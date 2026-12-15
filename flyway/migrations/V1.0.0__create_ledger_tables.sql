@@ -1,6 +1,3 @@
--- Each table is only created if it's missing, so this also runs against a database whose tables
--- were made by the sql/tables.sql script this replaced, and records it as migrated.
-
 IF OBJECT_ID('dbo.CollectReturnStatus', 'U') IS NULL
 BEGIN
     CREATE TABLE dbo.CollectReturnStatus

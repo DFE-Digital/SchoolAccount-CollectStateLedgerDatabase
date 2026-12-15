@@ -1,12 +1,5 @@
--- A school that already has rows for the census is left alone, so re-running migrate adds nothing.
--- Generated from a sample of the SchoolCensus2025_Spring rows that AddChangedCollectReturnStatus
--- wrote from a restored COLLECTPortal backup, moved to SchoolCensus2026_Autumn under the made-up
--- DCID 1205. School names and LAEStabs are public (GIAS) data.
--- UpdatedAt is relative to when the seed runs, so the data always looks recent.
-
 DECLARE @Now DATETIME = GETUTCDATE();
 
--- Bradley Stoke Community School
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'8034104' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'Bradley Stoke Community School', N'8034104', 1, 0, 0, 0, @Now, 30240, 1205, N'SchoolCensus2026_Autumn', 7387383;
@@ -18,7 +11,6 @@ BEGIN
     EXEC #AddReturnStatus N'Bradley Stoke Community School', N'8034104', 10, 0, 3, 6, @Now, 180, 1205, N'SchoolCensus2026_Autumn', 7387383;
 END;
 
--- Barnabas Oley CofE Primary School
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'8733067' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'Barnabas Oley CofE Primary School', N'8733067', 1, 0, 0, 0, @Now, 36007, 1205, N'SchoolCensus2026_Autumn', 7402139;
@@ -33,7 +25,6 @@ BEGIN
     EXEC #AddReturnStatus N'Barnabas Oley CofE Primary School', N'8733067', 7, 0, 1, 7, @Now, 307, 1205, N'SchoolCensus2026_Autumn', 7402139;
 END;
 
--- Walsgrave Church of England Academy
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'3313006' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'Walsgrave Church of England Academy', N'3313006', 1, 0, 0, 0, @Now, 43214, 1205, N'SchoolCensus2026_Autumn', 7395579;
@@ -45,7 +36,6 @@ BEGIN
     EXEC #AddReturnStatus N'Walsgrave Church of England Academy', N'3313006', 7, 0, 0, 5, @Now, 614, 1205, N'SchoolCensus2026_Autumn', 7395579;
 END;
 
--- The Pinetree School
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'9261112' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'The Pinetree School', N'9261112', 1, 0, 0, 0, @Now, 40341, 1205, N'SchoolCensus2026_Autumn', 7404688;
@@ -55,7 +45,6 @@ BEGIN
     EXEC #AddReturnStatus N'The Pinetree School', N'9261112', 16, 0, 1, 3, @Now, 36021, 1205, N'SchoolCensus2026_Autumn', 7404688;
 END;
 
--- St Andrew's Church of England (VA) Infant School
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'3813315' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'St Andrew''s Church of England (VA) Infant School', N'3813315', 1, 0, 0, 0, @Now, 37468, 1205, N'SchoolCensus2026_Autumn', 7395469;
@@ -68,7 +57,6 @@ BEGIN
     EXEC #AddReturnStatus N'St Andrew''s Church of England (VA) Infant School', N'3813315', 7, 0, 0, 8, @Now, 17308, 1205, N'SchoolCensus2026_Autumn', 7395469;
 END;
 
--- Thornsett Primary School (High Peak Federation)
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'8302182' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'Thornsett Primary School (High Peak Federation)', N'8302182', 1, 0, 0, 0, @Now, 31715, 1205, N'SchoolCensus2026_Autumn', 7393489;
@@ -81,7 +69,6 @@ BEGIN
     EXEC #AddReturnStatus N'Thornsett Primary School (High Peak Federation)', N'8302182', 10, 0, 1, 3, @Now, 2915, 1205, N'SchoolCensus2026_Autumn', 7393489;
 END;
 
--- Queen's Church of England Academy
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'9372025' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'Queen''s Church of England Academy', N'9372025', 1, 0, 0, 0, @Now, 38922, 1205, N'SchoolCensus2026_Autumn', 7399251;
@@ -92,7 +79,6 @@ BEGIN
     EXEC #AddReturnStatus N'Queen''s Church of England Academy', N'9372025', 9, 0, 2, 2, @Now, 402, 1205, N'SchoolCensus2026_Autumn', 7399251;
 END;
 
--- Valley Invicta Primary School At Aylesford
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'8862030' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'Valley Invicta Primary School At Aylesford', N'8862030', 1, 0, 0, 0, @Now, 30289, 1205, N'SchoolCensus2026_Autumn', 7404731;
@@ -104,7 +90,6 @@ BEGIN
     EXEC #AddReturnStatus N'Valley Invicta Primary School At Aylesford', N'8862030', 10, 0, 3, 6, @Now, 229, 1205, N'SchoolCensus2026_Autumn', 7404731;
 END;
 
--- Hill View Junior Academy
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'3942038' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'Hill View Junior Academy', N'3942038', 1, 0, 0, 0, @Now, 36056, 1205, N'SchoolCensus2026_Autumn', 7383636;
@@ -119,7 +104,6 @@ BEGIN
     EXEC #AddReturnStatus N'Hill View Junior Academy', N'3942038', 7, 0, 1, 7, @Now, 356, 1205, N'SchoolCensus2026_Autumn', 7383636;
 END;
 
--- St Faiths CofE Primary School
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'9263120' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'St Faiths CofE Primary School', N'9263120', 1, 0, 0, 0, @Now, 43263, 1205, N'SchoolCensus2026_Autumn', 7399370;
@@ -131,7 +115,6 @@ BEGIN
     EXEC #AddReturnStatus N'St Faiths CofE Primary School', N'9263120', 7, 0, 0, 5, @Now, 663, 1205, N'SchoolCensus2026_Autumn', 7399370;
 END;
 
--- St Faith's CofE Primary School
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'2123434' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'St Faith''s CofE Primary School', N'2123434', 1, 0, 0, 0, @Now, 40390, 1205, N'SchoolCensus2026_Autumn', 7397122;
@@ -141,7 +124,6 @@ BEGIN
     EXEC #AddReturnStatus N'St Faith''s CofE Primary School', N'2123434', 16, 0, 1, 3, @Now, 36070, 1205, N'SchoolCensus2026_Autumn', 7397122;
 END;
 
--- Salisbury, Manor Fields Primary School
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'8652191' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'Salisbury, Manor Fields Primary School', N'8652191', 1, 0, 0, 0, @Now, 37517, 1205, N'SchoolCensus2026_Autumn', 7401291;
@@ -154,7 +136,6 @@ BEGIN
     EXEC #AddReturnStatus N'Salisbury, Manor Fields Primary School', N'8652191', 7, 0, 0, 8, @Now, 17357, 1205, N'SchoolCensus2026_Autumn', 7401291;
 END;
 
--- Goldenhill Primary Academy
 IF NOT EXISTS (SELECT 1 FROM dbo.CollectReturnStatus WHERE LAEStab = N'8612009' AND Collection = N'SchoolCensus2026_Autumn')
 BEGIN
     EXEC #AddReturnStatus N'Goldenhill Primary Academy', N'8612009', 1, 0, 0, 0, @Now, 33204, 1205, N'SchoolCensus2026_Autumn', 7383946;
