@@ -22,9 +22,10 @@ Everything else is in [flyway/](./flyway):
 | [seed](./flyway/seed)             | Test data, only run when asked for (see below)                 |
 | [conf](./flyway/conf)             | Flyway's settings                                              |
 
+### CollectReturnStatus
+
 The table `CollectReturnStatus` follows the existing COLLECT database conventions and contains only
 information that can be obtained directly from the iStore `COLLECTPortal` database:
-
 
 | Column Name      | Type          | Description                   |
 |------------------|---------------|-------------------------------|
@@ -40,7 +41,6 @@ information that can be obtained directly from the iStore `COLLECTPortal` databa
 | DCID             | int           | DataCollection ID             |
 | Collection       | nvarchar(128) | DataCollection database name  |
 | DataReturnId     | int           | ID of DataReturn row          |
-
 
 The organisation is identified by the `LAEStab`, as the `UKPRN` is not available within the COLLECT
 Portal.
@@ -64,16 +64,46 @@ EXECUTE @RC = [dbo].[AddChangedCollectReturnStatus] 'SchoolCensus2025_Spring'
 ```
 When running locally this updates 22,000 rows in 0.35 seconds.
 
+### CollectionDates
+
+The table `CollectionDates` adapts data obtained from the `DataCollection` table within the iStore `CollectPortal` database:
+
+| Column Name      | Type               | Description                                               |
+|------------------|---------------     |-----------------------------------------------------------|
+| Id               | int                | Auto-incrementing primary key                             |
+| Collection       | nvarchar(128)      | DataCollection database name                              |
+| DCID             | int                | DataCollection ID                                         |
+| OpenDate         | datetimeoffset(3)  | Date and time when the collection opens at UK local time  |
+| DueDate          | datetimeoffset(3)  | Date and time when the collection is due at UK local time |
+| CloseDate        | datetimeoffset(3)  | Date and time when the collection closes at UK local time |
+
+The `OpenDate`, `DueDate` and `CloseDate` columns are set to Europe/London time in the `CollectionDates` table to 
+account for British Summer Time.
+
+The Portal convention of using an identity primary key is used in preference to a
+[SEQUENCE](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-sequence-transact-sql?view=sql-server-ver17).
+
+The following SQL demonstrates running the stored procedure `AddCollectionDates` against
+the `SchoolCensus2025_Spring` collection:
+```sql
+DECLARE @RC int 
+EXECUTE @RC = [dbo].[AddCollectionDates] 'SchoolCensus2025_Spring'
+```
+When running locally it will try to find that specific collection from within the `CollectPortal.DataCollection`
+table and if found check the `OpenDate`, `DueDate` and `CloseDate` columns for nulls. Once found it will either insert a
+new row into the `CollectStateLedger.CollectionDates` table with the found collection's data or update the dates of an
+existing row if that collection exists.
+
 ## Changing the schema
 
 Add a new versioned migration to `flyway/migrations`, for example
-`V1.1.0__add_collection_dates_table.sql`. Don't edit one that has already run, as Flyway checks
-them against what it applied. To change the stored procedure, edit its file in `flyway/repeatable`
+`V1.2.0__add_example_table.sql`. Don't edit one that has already run, as Flyway checks
+them against what it applied. To change a stored procedure, edit its file in `flyway/repeatable`
 and Flyway re-runs it.
 
 A database whose tables were made by the old `sql/` scripts has no Flyway history. The first run
-against it starts the history at version 0, then runs `V1.0.0`, which skips tables that already
-exist.
+against it starts the history at version 0, then runs `V1.0.0` and `V1.1.0`, which skip tables that
+already exist.
 
 # Local development
 
@@ -89,7 +119,7 @@ It publishes on port `14330` rather than `1433`, so it does not collide with the
 [SchoolAccount-LocalDevTools](https://github.com/DFE-Digital/SchoolAccount-LocalDevTools) runs.
 Override it with `LEDGER_DATABASE_PORT`.
 
-The image contains no `COLLECTPortal`, so the stored procedure is created but has nothing to read.
+The image contains no `COLLECTPortal`, so the stored procedures are created but have nothing to read.
 This is for consumers that only read the ledger, and it is what the build workflow publishes to
 GHCR. It reports healthy once the migrations have run.
 
