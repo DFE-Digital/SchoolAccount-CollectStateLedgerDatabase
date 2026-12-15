@@ -133,12 +133,12 @@ SEED_TEST_DATA=true docker compose up --build --wait
 The data is taken from real ledger rows (school names and LAEStabs are public data), with
 `UpdatedAt` set relative to when it runs:
 
-- **SchoolCensus2025_Spring**: about 200 schools at their final status, plus 13 with a full status
-  history.
-- **SchoolCensus2026_Autumn**: 74 schools at earlier stages. Its DCID (1205) and DataReturnIDs are
+- **SchoolCensus2026_Autumn**: about 200 schools at their final status, plus 13 with a full status
+  history. These are real Spring 2025 rows moved to this census under a made-up DCID (1205).
+- **SchoolCensus2027_Spring**: 74 schools at earlier stages. Its DCID (1206) and DataReturnIDs are
   made up.
 - **DfE Sign-in test schools**: the 15 establishments developers' accounts are linked to in the DfE
-  Sign-in test environment, each at a different Autumn 2026 status.
+  Sign-in test environment, each at a different Spring 2027 status.
 - **RegisteredUsers** for the schools with a history, with made-up `example.com` addresses, and a
   `JobStatus` row for `collect-notifications-local` from a day ago.
 
