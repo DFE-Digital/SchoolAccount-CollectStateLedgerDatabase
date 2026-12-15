@@ -1,13 +1,11 @@
 #!/bin/bash
-# Waits for SQL Server to accept connections, then applies the CollectStateLedger
-# scripts in order.
+# Waits for SQL Server to accept connections, then creates CollectStateLedger if it's missing.
+# Flyway can't create the database it connects to, so this runs before it.
 set -euo pipefail
 
 readonly SERVER="${MSSQL_SERVER:-host.docker.internal}"
 readonly USERNAME="${MSSQL_USER:-sa}"
-readonly SQL_DIR="${SQL_DIR:-/sql}"
 readonly WAIT_SECONDS="${MSSQL_WAIT_SECONDS:-60}"
-readonly SCRIPTS=(database tables stored-procedures)
 
 if [[ -z "${MSSQL_PASSWORD:-}" ]]; then
     echo "MSSQL_PASSWORD is not set" >&2
@@ -42,9 +40,8 @@ if [[ "$ready" != true ]]; then
     exit 1
 fi
 
-for script in "${SCRIPTS[@]}"; do
-    echo "Applying ${script}.sql"
-    "$SQLCMD" -C -b -S "$SERVER" -U "$USERNAME" -P "$MSSQL_PASSWORD" -d master -i "${SQL_DIR}/${script}.sql"
-done
-
-echo "Schema applied."
+# Latin1_General_CI_AS, as in iStore, so joins to COLLECTPortal use the same collation.
+echo "Creating CollectStateLedger if it's missing"
+"$SQLCMD" -C -b -S "$SERVER" -U "$USERNAME" -P "$MSSQL_PASSWORD" -d master -Q "
+IF DB_ID(N'CollectStateLedger') IS NULL
+    CREATE DATABASE [CollectStateLedger] COLLATE Latin1_General_CI_AS;"

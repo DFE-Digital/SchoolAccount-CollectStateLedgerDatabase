@@ -1,0 +1,12 @@
+[flyway]
+locations = ["filesystem:/flyway/migrations", "filesystem:/flyway/repeatable"]
+table = "FlywaySchemaMigrations"
+failOnMissingLocations = true
+validateMigrationNaming = true
+defaultSchema = "dbo"
+baselineOnMigrate = true
+baselineVersion = "0"
+
+[environments.default]
+connectRetries = 10
+schemas = ["dbo"]

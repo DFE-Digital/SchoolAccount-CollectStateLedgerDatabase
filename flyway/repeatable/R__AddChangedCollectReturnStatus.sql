@@ -1,9 +1,6 @@
-USE
-    [CollectStateLedger];
-GO
-
-CREATE OR ALTER PROCEDURE AddChangedCollectReturnStatus @DCBladeSQLDatabase NVARCHAR(128)
-AS
+CREATE OR ALTER PROCEDURE dbo.AddChangedCollectReturnStatus
+    @DCBladeSQLDatabase NVARCHAR(128)
+    AS
 BEGIN
     SET
         NOCOUNT ON;
@@ -21,7 +18,6 @@ BEGIN
             RETURN
         END
 
--- Only insert rows where the hash is different from the last updated row or where no existing row exists
     INSERT INTO CollectStateLedger.dbo.CollectReturnStatus
     (SchoolName,
      LAEStab,
@@ -46,7 +42,6 @@ BEGIN
            src.DCID,
            src.DataReturnID
     FROM (
-             -- Calculate the current values
              SELECT o.OrganisationName          AS SchoolName,
                     o.OrganisationNativeID      AS LAEStab,
                     dr.DRStatus                 AS ReturnStatusCode,
@@ -73,7 +68,6 @@ BEGIN
              WHERE dr.DCID = @DCID) AS src
              LEFT JOIN
          (
-             -- Get ONLY the latest row's hash for each LAEStab and DCID
              SELECT LAEStab,
                     DCID,
                     Hash,
@@ -86,71 +80,8 @@ BEGIN
              WHERE DCID = @DCID) AS tgt
          ON tgt.LAEStab = src.LAEStab
              AND tgt.DCID = src.DCID
-             AND tgt.rn = 1 -- Only the most recent row
-    WHERE tgt.LAEStab IS NULL -- No existing row exists
-       OR tgt.Hash <> src.Hash -- Hash differs from the latest row
+             AND tgt.rn = 1
+    WHERE tgt.LAEStab IS NULL
+       OR tgt.Hash <> src.Hash
 END
-GO
-
-CREATE OR ALTER PROCEDURE dbo.AddCollectionDates @DCBladeSQLDatabase NVARCHAR(128)
-AS
-BEGIN
-    SET
-        NOCOUNT ON;
-    SET
-        XACT_ABORT ON;
-
-    DECLARE
-        @DCID INT,
-        @OpenDate DATETIMEOFFSET(3),
-        @DueDate DATETIMEOFFSET(3),
-        @CloseDate DATETIMEOFFSET(3);
-
-    -- Source dates are stored as UK local time; attach the London offset (GMT/BST).
-    SELECT @DCID = DCID,
-           @OpenDate = DCOpenDate AT TIME ZONE 'GMT Standard Time',
-           @DueDate = DCDueDate AT TIME ZONE 'GMT Standard Time',
-           @CloseDate = DCCloseDate AT TIME ZONE 'GMT Standard Time'
-    FROM COLLECTPortal.dbo.DataCollection
-    WHERE DCBladeSQLDatabase = @DCBladeSQLDatabase;
-
-    IF
-        @DCID IS NULL
-        BEGIN
-            PRINT
-                'No DataCollection record found for census: ' + ISNULL(@DCBladeSQLDatabase, 'NULL');
-            RETURN;
-        END
-
-    IF
-        @OpenDate IS NULL OR @DueDate IS NULL OR @CloseDate IS NULL
-        BEGIN
-            PRINT
-                'Skipped collection ' + @DCBladeSQLDatabase
-                    + ' as one or more of OpenDate/DueDate/CloseDate is NULL';
-            RETURN;
-        END
-
-    -- Insert this collection if it isn't in CollectionDates yet (matched on DCID);
-    -- update it only when the name or any date has changed.
-    MERGE CollectStateLedger.dbo.CollectionDates WITH (HOLDLOCK) AS t
-    USING (SELECT @DCID               AS DCID,
-                  @DCBladeSQLDatabase AS Collection,
-                  @OpenDate           AS OpenDate,
-                  @DueDate            AS DueDate,
-                  @CloseDate          AS CloseDate) AS src
-    ON t.DCID = src.DCID
-    WHEN MATCHED AND EXISTS (SELECT src.Collection, src.OpenDate, src.DueDate, src.CloseDate
-                             EXCEPT
-                             SELECT t.Collection, t.OpenDate, t.DueDate, t.CloseDate)
-        THEN
-        UPDATE
-        SET OpenDate   = src.OpenDate,
-            DueDate    = src.DueDate,
-            CloseDate  = src.CloseDate
-    WHEN NOT MATCHED BY TARGET
-        THEN
-        INSERT (Collection, DCID, OpenDate, DueDate, CloseDate)
-        VALUES (src.Collection, src.DCID, src.OpenDate, src.DueDate, src.CloseDate);
-END;
 GO

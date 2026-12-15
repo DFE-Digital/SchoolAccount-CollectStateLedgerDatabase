@@ -7,6 +7,21 @@ services:
       - MSSQL_PASSWORD=${MSSQL_PASSWORD-MyStrongPassword123!}
     command: /scripts/configure-db.sh
     volumes:
-      - ./sql:/sql
       - ./scripts:/scripts
-    restart: "no"      
+    restart: "no"
+
+  migrations:
+    image: flyway/flyway:13.13.0
+    environment:
+      - FLYWAY_URL=jdbc:sqlserver://host.docker.internal:1433;databaseName=CollectStateLedger;encrypt=true;trustServerCertificate=true
+      - FLYWAY_USER=${MSSQL_USER-sa}
+      - FLYWAY_PASSWORD=${MSSQL_PASSWORD-MyStrongPassword123!}
+    command: migrate
+    volumes:
+      - ./flyway/conf:/flyway/conf:ro
+      - ./flyway/migrations:/flyway/migrations:ro
+      - ./flyway/repeatable:/flyway/repeatable:ro
+    depends_on:
+      sqlserver-init-db:
+        condition: service_completed_successfully
+    restart: "no"

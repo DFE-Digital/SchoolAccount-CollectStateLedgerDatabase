@@ -38,6 +38,11 @@ jobs:
       - name: Build and verify the image
         run: docker compose up --build --wait --wait-timeout 300
 
+      - name: Check the test data applies
+        run: |
+          docker compose down --volumes
+          SEED_TEST_DATA=true docker compose up --wait --wait-timeout 300
+
       - name: Tear down
         if: ${{ always() }}
         run: docker compose down --volumes
