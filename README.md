@@ -60,7 +60,8 @@ When running locally this updates 22,000 rows in 0.35 seconds.
 
 ### CollectionDates
 
-The table `CollectionDates` adapts data obtained from the `DataCollection` table within the iStore `CollectPortal` database:
+The table `CollectionDates` adapts data obtained from the `COLLECTPortal` database, specifically the `CollectionDates`
+and the `DCScheduledToOpen` tables:
 
 | Column Name      | Type               | Description                                               |
 |------------------|---------------     |-----------------------------------------------------------|
@@ -87,6 +88,10 @@ When running locally it will try to find that specific collection from within th
 table and if found check the `OpenDate`, `DueDate` and `CloseDate` columns for nulls. Once found it will either insert a
 new row into the `CollectStateLedger.CollectionDates` table with the found collection's data or update the dates of an
 existing row if that collection exists.
+
+Currently, there's no `DCScheduledToOpen` table within the local database supplied via the `COLLECT.BAK` file so we
+make a check to see if that table exists. If it does then the `OpenDate` data for the collection will be supplied
+by the `DateToOpen` column. If not then it will default to use the `OpenDate` from within the `CollectionDates` table.
 
 # Local development
 
