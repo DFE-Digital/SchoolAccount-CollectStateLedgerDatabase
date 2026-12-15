@@ -104,7 +104,8 @@ BEGIN
         @DCID INT,
         @OpenDate DATETIMEOFFSET(3),
         @DueDate DATETIMEOFFSET(3),
-        @CloseDate DATETIMEOFFSET(3);
+        @CloseDate DATETIMEOFFSET(3),
+        @ScheduledOpenDate DATETIMEOFFSET(3);
 
     -- Source dates are stored as UK local time; attach the London offset (GMT/BST).
     SELECT @DCID = DCID,
@@ -120,6 +121,24 @@ BEGIN
             PRINT
                 'No DataCollection record found for census: ' + ISNULL(@DCBladeSQLDatabase, 'NULL');
             RETURN;
+        END
+
+    -- Prefer the open date from DCScheduledToOpen when that table exists.
+    -- Where the table doesn't exist, SQL Server's deferred name resolution
+    -- lets the procedure be created anyway, and the SELECT below is only compiled if this
+    -- branch runs, so it falls back to the DataCollection open date without an error.
+    -- If the table exists but has no row for this DCID, the DataCollection date is kept.
+    IF
+        OBJECT_ID(N'COLLECTPortal.dbo.DCScheduledToOpen', N'U') IS NOT NULL
+        BEGIN
+            SELECT TOP (1) @ScheduledOpenDate = s.DateToOpen AT TIME ZONE 'GMT Standard Time'
+            FROM COLLECTPortal.dbo.DCScheduledToOpen AS s
+            WHERE s.DCID = @DCID
+            ORDER BY s.DateToOpen DESC;
+
+            IF
+                @ScheduledOpenDate IS NOT NULL
+                SET @OpenDate = @ScheduledOpenDate;
         END
 
     IF
